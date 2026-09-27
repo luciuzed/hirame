@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS workspaces (
+  id CHAR(36) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  viewport_x DOUBLE NOT NULL DEFAULT 5000,
+  viewport_y DOUBLE NOT NULL DEFAULT 5000,
+  viewport_zoom DOUBLE NOT NULL DEFAULT 2,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+);
+
+CREATE TABLE IF NOT EXISTS canvas_objects (
+  id CHAR(36) PRIMARY KEY,
+  workspace_id CHAR(36) NOT NULL,
+  type ENUM('text', 'image', 'youtube', 'stroke') NOT NULL,
+  x DOUBLE NOT NULL,
+  y DOUBLE NOT NULL,
+  width DOUBLE NOT NULL,
+  height DOUBLE NOT NULL,
+  rotation DOUBLE NOT NULL DEFAULT 0,
+  scale_x DOUBLE NOT NULL DEFAULT 1,
+  scale_y DOUBLE NOT NULL DEFAULT 1,
+  z_index INT NOT NULL DEFAULT 0,
+  data JSON NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  INDEX idx_workspace_objects (workspace_id, z_index),
+  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS assets (
+  id CHAR(36) PRIMARY KEY,
+  workspace_id CHAR(36) NOT NULL,
+  filename VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(100) NOT NULL,
+  size_bytes INT UNSIGNED NOT NULL,
+  width INT UNSIGNED NOT NULL,
+  height INT UNSIGNED NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_workspace_assets (workspace_id),
+  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);

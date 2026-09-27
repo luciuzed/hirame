@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/unit/*.test.ts"
+    "test": "node --test tests/unit/*.test.ts",
+    "migrate": "npm --prefix backend run db:migrate",
+    "lint": "npm --prefix backend run lint",
+    "typecheck": "npm --prefix backend run typecheck",
+    "build": "npm --prefix backend run build"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
   },
   "license": "MIT"
 }
