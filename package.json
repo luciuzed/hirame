@@ -1,0 +1,9 @@
+{
+  "name": "hirame",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.ts"
+  },
+  "license": "MIT"
+}
