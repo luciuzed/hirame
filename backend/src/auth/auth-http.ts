@@ -66,7 +66,7 @@ export function createAuthRoutes(auth: AuthService): Router {
 declare global {
   namespace Express {
     interface Locals {
-      account?: Account
+      account: Account
       browserUsesHttps?: boolean
     }
   }

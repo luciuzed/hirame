@@ -2,13 +2,16 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import { z } from 'zod'
 import { AppError } from './app-error.ts'
-import { createAuthRoutes, guardBrowserRequests } from './auth/auth-http.ts'
+import { authenticate, createAuthRoutes, guardBrowserRequests } from './auth/auth-http.ts'
 import { createAuthService } from './auth/auth-service.ts'
 import { config } from './config.ts'
 import { createDatabase } from './db/database.ts'
+import { createRoutes } from './routes.ts'
+import { createWorkspacesService } from './workspaces/workspaces-service.ts'
 
 const db = createDatabase(config.DATABASE_URL)
 const auth = createAuthService(db)
+const workspaces = createWorkspacesService(db)
 const app = express()
 
 app.disable('x-powered-by')
@@ -17,6 +20,7 @@ if (config.CLIENT_ORIGIN) app.use(cors({ origin: config.CLIENT_ORIGIN, credentia
 app.use('/api', guardBrowserRequests(config.CLIENT_ORIGIN))
 app.use(express.json({ limit: '32mb' }))
 app.use('/api/auth', createAuthRoutes(auth))
+app.use('/api', authenticate(auth), createRoutes(workspaces))
 app.use((_request, _response, next) => next(new AppError(404, 'missing_route', 'Route not found.')))
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
