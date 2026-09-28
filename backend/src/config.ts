@@ -8,6 +8,13 @@ loadEnv({ path: resolve(root, '.env'), quiet: true })
 
 const environment = z.object({
   DATABASE_URL: z.url({ protocol: /^mysql$/ }),
+  HOST: z.string().trim().min(1).default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  CLIENT_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .transform((url) => new URL(url).origin)
+    .optional(),
+  TRUST_PROXY: z.string().trim().min(1).optional(),
 })
 
 const settings = environment.safeParse(process.env)

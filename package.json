@@ -7,7 +7,9 @@
     "migrate": "npm --prefix backend run db:migrate",
     "lint": "npm --prefix backend run lint",
     "typecheck": "npm --prefix backend run typecheck",
-    "build": "npm --prefix backend run build"
+    "build": "npm --prefix backend run build",
+    "dev:api": "npm --prefix backend run dev",
+    "start": "npm --prefix backend run start"
   },
   "dependencies": {
     "zod": "^4.3.6"
