@@ -1,7 +1,10 @@
+import { resolve } from 'node:path'
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
+import multer from 'multer'
 import { z } from 'zod'
 import { AppError } from './app-error.ts'
+import { createAssetsService } from './assets/assets-service.ts'
 import { authenticate, createAuthRoutes, guardBrowserRequests } from './auth/auth-http.ts'
 import { createAuthService } from './auth/auth-service.ts'
 import { config } from './config.ts'
@@ -11,7 +14,8 @@ import { createWorkspacesService } from './workspaces/workspaces-service.ts'
 
 const db = createDatabase(config.DATABASE_URL)
 const auth = createAuthService(db)
-const workspaces = createWorkspacesService(db)
+const assets = createAssetsService(db, resolve(config.UPLOAD_DIR))
+const workspaces = createWorkspacesService(db, assets)
 const app = express()
 
 app.disable('x-powered-by')
@@ -20,7 +24,11 @@ if (config.CLIENT_ORIGIN) app.use(cors({ origin: config.CLIENT_ORIGIN, credentia
 app.use('/api', guardBrowserRequests(config.CLIENT_ORIGIN))
 app.use(express.json({ limit: '32mb' }))
 app.use('/api/auth', createAuthRoutes(auth))
-app.use('/api', authenticate(auth), createRoutes(workspaces))
+app.use(
+  '/api',
+  authenticate(auth),
+  createRoutes({ workspaces, assets, maxUpload: config.MAX_UPLOAD_MB * 1024 ** 2 }),
+)
 app.use((_request, _response, next) => next(new AppError(404, 'missing_route', 'Route not found.')))
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
@@ -29,6 +37,14 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     response
       .status(400)
       .json({ code: 'invalid_input', message: error.issues[0]?.message ?? 'Check your input.' })
+    return
+  }
+  if (error instanceof multer.MulterError) {
+    const isTooLarge = error.code === 'LIMIT_FILE_SIZE'
+    response.status(isTooLarge ? 413 : 400).json({
+      code: 'invalid_upload',
+      message: isTooLarge ? 'This image exceeds the upload limit.' : 'Choose one image to upload.',
+    })
     return
   }
   if (error instanceof AppError) {

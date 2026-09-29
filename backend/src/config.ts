@@ -10,6 +10,8 @@ const environment = z.object({
   DATABASE_URL: z.url({ protocol: /^mysql$/ }),
   HOST: z.string().trim().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  UPLOAD_DIR: z.string().min(1).default('./uploads'),
+  MAX_UPLOAD_MB: z.coerce.number().positive().max(50).default(15),
   CLIENT_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .transform((url) => new URL(url).origin)

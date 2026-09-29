@@ -8,7 +8,7 @@ import type {
 } from '../../../packages/shared/canvas.ts'
 import { AppError } from '../app-error.ts'
 import { findAsset } from '../assets/assets-repository.ts'
-
+import type { AssetsService } from '../assets/assets-service.ts'
 import { inTransaction } from '../db/database.ts'
 import { listObjects, removeObject, saveObject } from './objects-repository.ts'
 import {
@@ -50,7 +50,7 @@ async function applyBatch(db: PoolConnection, id: string, batch: ObjectBatch): P
   if (batch.upserts.length || batch.deletes.length) await updateWorkspace(db, id, {})
 }
 
-export function createWorkspacesService(db: Pool) {
+export function createWorkspacesService(db: Pool, assets: AssetsService) {
   return {
     list: (ownerId: string): Promise<Workspace[]> => listWorkspaces(db, ownerId),
     async create(ownerId: string, name: string): Promise<Workspace> {
@@ -76,6 +76,7 @@ export function createWorkspacesService(db: Pool) {
         await requireWorkspaceLock(connection, ownerId, id)
         await deleteWorkspace(connection, id)
       })
+      await assets.clearWorkspace(id)
     },
     async save(ownerId: string, id: string, batch: ObjectBatch): Promise<void> {
       await inTransaction(db, async (connection) => {

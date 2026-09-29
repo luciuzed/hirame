@@ -1,14 +1,33 @@
 import { Router } from 'express'
-
+import multer from 'multer'
 import { z } from 'zod'
 import { objectBatch, workspaceName, workspacePatch } from '../../packages/shared/canvas.ts'
+import { AppError } from './app-error.ts'
+import { acceptedImageTypes, type AssetsService } from './assets/assets-service.ts'
 
 import type { WorkspacesService } from './workspaces/workspaces-service.ts'
 
 const idSchema = z.uuid()
 
-export function createRoutes(workspaces: WorkspacesService): Router {
+export function createRoutes({
+  workspaces,
+  assets,
+  maxUpload,
+}: {
+  workspaces: WorkspacesService
+  assets: AssetsService
+  maxUpload: number
+}): Router {
   const router = Router()
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { files: 1, fileSize: maxUpload, fields: 0 },
+    fileFilter(_request, file, callback) {
+      if (acceptedImageTypes.has(file.mimetype)) callback(null, true)
+      else callback(new AppError(415, 'invalid_image', 'Choose a supported image file.'))
+    },
+  })
+
   router.get('/workspaces', async (_request, response) => {
     response.json(await workspaces.list(response.locals.account.id))
   })
@@ -39,6 +58,24 @@ export function createRoutes(workspaces: WorkspacesService): Router {
       objectBatch.parse(request.body),
     )
     response.sendStatus(204)
+  })
+  router.post('/workspaces/:id/assets', upload.single('image'), async (request, response) => {
+    if (!request.file) throw new AppError(400, 'missing_image', 'Choose an image to upload.')
+    response
+      .status(201)
+      .json(
+        await assets.upload(
+          response.locals.account.id,
+          idSchema.parse(request.params.id),
+          request.file.buffer,
+        ),
+      )
+  })
+  router.get('/assets/:id', async (request, response, next) => {
+    const asset = await assets.read(response.locals.account.id, idSchema.parse(request.params.id))
+    response.type(asset.mimeType).sendFile(asset.path, { cacheControl: false }, (error) => {
+      if (error) next(error)
+    })
   })
   return router
 }
