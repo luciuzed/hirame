@@ -1,11 +1,13 @@
 import { Router } from 'express'
 import multer from 'multer'
 import { z } from 'zod'
-import { objectBatch, workspaceName, workspacePatch } from '../../packages/shared/canvas.ts'
+import { objectBatch, videoId, workspaceName, workspacePatch } from '../../packages/shared/canvas.ts'
 import { AppError } from './app-error.ts'
 import { acceptedImageTypes, type AssetsService } from './assets/assets-service.ts'
 
 import type { WorkspacesService } from './workspaces/workspaces-service.ts'
+
+import { readVideoTitle } from './youtube-title.ts'
 
 const idSchema = z.uuid()
 
@@ -28,6 +30,10 @@ export function createRoutes({
     },
   })
 
+  router.get('/youtube/:id', async (request, response) => {
+    const title = await readVideoTitle(videoId.parse(request.params.id))
+    response.json({ title })
+  })
   router.get('/workspaces', async (_request, response) => {
     response.json(await workspaces.list(response.locals.account.id))
   })
