@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Workspace } from '../../../packages/shared/canvas'
+import { Icon } from '../ui/icon'
+import { IconButton } from '../ui/icon-button'
+
+export interface WorkspaceControls {
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
+  onRename: () => void
+  onDelete: () => void
+  onAccount: () => void
+}
+
+export function WorkspaceHeader({
+  workspace,
+  controls,
+}: {
+  workspace?: Workspace
+  controls: WorkspaceControls
+}) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menu = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  function closeMenu() {
+    setMenuOpen(false)
+    trigger.current?.focus()
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) setMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', closeOutside)
+    window.addEventListener('focusin', closeOutside)
+    return () => {
+      window.removeEventListener('pointerdown', closeOutside)
+      window.removeEventListener('focusin', closeOutside)
+    }
+  }, [menuOpen])
+
+  return (
+    <header className="workspace-header">
+      <div className="workspace-heading">
+        {!controls.sidebarOpen && (
+          <IconButton icon="panelLeft" label="Show workspaces" onClick={controls.onToggleSidebar} />
+        )}
+        {workspace ? (
+          <div
+            className="workspace-menu-anchor"
+            ref={menu}
+            onKeyDown={(event) => {
+              if (menuOpen && event.key === 'Escape') {
+                event.preventDefault()
+                closeMenu()
+              }
+            }}
+          >
+            <h1 aria-label={workspace.name}>
+              <button
+                type="button"
+                className="workspace-title"
+                ref={trigger}
+                aria-label="Workspace options"
+                title={workspace.name}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                <span>{workspace.name}</span>
+                <Icon name="chevronDown" size={15} />
+              </button>
+            </h1>
+            {menuOpen && (
+              <div className="workspace-menu floating-panel">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenu()
+                    controls.onRename()
+                  }}
+                >
+                  <Icon name="pencil" size={16} /> Rename workspace
+                </button>
+                <button
+                  type="button"
+                  className="delete-workspace"
+                  onClick={() => {
+                    closeMenu()
+                    controls.onDelete()
+                  }}
+                >
+                  <Icon name="trash" size={16} /> Delete workspace
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <h1>Workspaces</h1>
+        )}
+      </div>
+      <div className="header-actions">
+        <IconButton
+          className="account-button"
+          icon="userRound"
+          label="Account settings"
+          onClick={controls.onAccount}
+        />
+      </div>
+    </header>
+  )
+}
