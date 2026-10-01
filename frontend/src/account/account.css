@@ -1,0 +1,29 @@
+.account-page {
+  display: grid;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: auto;
+  padding: 24px 16px;
+  color: var(--color-muted);
+  background: var(--color-canvas) radial-gradient(circle, var(--color-line) 1px, transparent 1px) 0 0 / 28px 28px;
+}
+
+.account-card { width: min(100%, 400px); padding: 29px; }
+.account-card h1 { margin-block: 15px 19px; color: var(--color-ink); font-size: 24px; font-weight: 680; letter-spacing: -0.035em; }
+.auth-page { position: relative; padding-block: 64px; }
+.auth-brand { position: absolute; inset-block-start: 24px; inset-inline-start: clamp(16px, 4vw, 32px); }
+.auth-page .account-card h1 { margin-block-start: 0; }
+.account-card form .field + .field, .account-card form .form-error + .field,
+.account-password-form .field + .field, .account-password-form .form-error + .field { margin-top: 13px; }
+.account-card form button { width: 100%; margin-top: 20px; }
+.account-switch { margin-top: 17px; text-align: center; color: var(--color-muted); font-size: 14px; }
+.account-switch a { color: var(--color-primary); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.account-password-form > button { margin-top: 14px; }
+.account-logout { display: flex; align-items: flex-end; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--color-line); }
+.account-success { margin-top: 8px; color: var(--color-primary); font-size: 14px; font-weight: 600; }
+
+@media (max-height: 540px) {
+  .account-page { place-items: start center; }
+}

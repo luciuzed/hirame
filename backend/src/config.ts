@@ -26,3 +26,5 @@ if (!settings.success) {
 }
 
 export const config = settings.data
+
+export const frontendDirectory = resolve(root, 'frontend/dist')

@@ -7,7 +7,7 @@ import { AppError } from './app-error.ts'
 import { createAssetsService } from './assets/assets-service.ts'
 import { authenticate, createAuthRoutes, guardBrowserRequests } from './auth/auth-http.ts'
 import { createAuthService } from './auth/auth-service.ts'
-import { config } from './config.ts'
+import { config, frontendDirectory } from './config.ts'
 import { createDatabase } from './db/database.ts'
 import { createRoutes } from './routes.ts'
 import { createWorkspacesService } from './workspaces/workspaces-service.ts'
@@ -29,6 +29,13 @@ app.use(
   authenticate(auth),
   createRoutes({ workspaces, assets, maxUpload: config.MAX_UPLOAD_MB * 1024 ** 2 }),
 )
+if (!import.meta.filename.endsWith('.ts')) {
+  app.use(express.static(frontendDirectory, { index: false }))
+  app.get(['/', '/login', '/register'], (_request, response) => {
+    response.sendFile('index.html', { root: frontendDirectory })
+  })
+}
+
 app.use((_request, _response, next) => next(new AppError(404, 'missing_route', 'Route not found.')))
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
