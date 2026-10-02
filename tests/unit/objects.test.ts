@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { canvasObject, objectBatch } from '../../packages/shared/canvas.ts'
-import { makeStroke, youtubeVideoId } from '../../frontend/src/canvas/objects.ts'
+import { makeCenteredNote, makeStroke, youtubeVideoId } from '../../frontend/src/canvas/objects.ts'
 
 test('YouTube URLs resolve only on supported hosts and with a valid ID', () => {
   const id = 'M7lc1UVf-VE'
@@ -33,4 +33,15 @@ test('strokes need a matching y coordinate for each x', () => {
 
 test('a deletion needs a valid object ID', () => {
   assert.equal(objectBatch.safeParse({ upserts: [], deletes: ['bad-id'] }).success, false)
+})
+
+test('a centered note fits a phone at the initial zoom', () => {
+  const view = { x: 5000, y: 5000, zoom: 2 }
+  for (const width of [320, 390, 1040]) {
+    const note = makeCenteredNote(view, { width, height: 700 })
+    assert.equal(note.x + note.width / 2, view.x)
+    assert.equal(note.y + note.height / 2, view.y)
+    assert.ok(note.width * view.zoom <= width - 40)
+    if (width === 1040) assert.equal(note.width, 210)
+  }
 })

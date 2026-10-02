@@ -1,4 +1,10 @@
-import type { Asset, CanvasObject, StrokeObject, TextObject } from '../../../packages/shared/canvas.ts'
+import type {
+  Asset,
+  CanvasObject,
+  StrokeObject,
+  TextObject,
+  Viewport,
+} from '../../../packages/shared/canvas.ts'
 import { DEFAULT_COLOR, DEFAULT_FONT_SIZE } from '../config.ts'
 import type { Point, Size } from './geometry.ts'
 
@@ -20,6 +26,15 @@ export function makeText(position: Point, text = ''): TextObject {
     type: 'text',
     data: { text: text.slice(0, 20_000), fontSize: DEFAULT_FONT_SIZE, color: DEFAULT_COLOR },
   }
+}
+
+export function makeCenteredNote(viewport: Viewport, size: Size): TextObject {
+  const note = makeText({ x: 0, y: 0 })
+  const availableWidth = Math.max(1, size.width - 40) / viewport.zoom
+  note.width = Math.min(note.width, availableWidth)
+  note.x = viewport.x - note.width / 2
+  note.y = viewport.y - note.height / 2
+  return note
 }
 
 export function makeImage(position: Point, asset: Asset): CanvasObject {

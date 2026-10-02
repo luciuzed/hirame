@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Account } from '../../../packages/shared/auth'
 import { sessionExpiredEvent } from '../api/http'
+import { discardAccountSaveQueues, flushAccountSaveQueues } from '../canvas/use-autosave'
 import { logout, sessionQuery } from './account-api'
 import { AuthPage } from './auth-page'
 
@@ -19,6 +20,7 @@ export function AuthGate({
   useEffect(() => {
     const previous = lastAccount.current
     if (previous && previous !== accountId) {
+      discardAccountSaveQueues(previous)
       client.removeQueries({ queryKey: ['workspaces', previous] })
       client.removeQueries({ queryKey: ['workspace', previous] })
       if (!accountId) window.history.replaceState(null, '', '/login')
@@ -41,6 +43,7 @@ export function AuthGate({
   }, [client])
 
   async function endSession() {
+    if (accountId) await flushAccountSaveQueues(accountId)
     await logout()
     await client.cancelQueries({ queryKey: sessionQuery.queryKey })
     window.history.replaceState(null, '', '/login')

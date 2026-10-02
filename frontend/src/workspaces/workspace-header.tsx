@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Workspace } from '../../../packages/shared/canvas'
+import type { SaveStatus } from '../canvas/save-queue'
 import { Icon } from '../ui/icon'
 import { IconButton } from '../ui/icon-button'
 
@@ -8,15 +9,20 @@ export interface WorkspaceControls {
   onToggleSidebar: () => void
   onRename: () => void
   onDelete: () => void
+  onHelp: () => void
   onAccount: () => void
 }
 
 export function WorkspaceHeader({
   workspace,
   controls,
+  status,
+  onRetry,
 }: {
   workspace?: Workspace
   controls: WorkspaceControls
+  status?: SaveStatus
+  onRetry?: () => void
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
@@ -39,6 +45,20 @@ export function WorkspaceHeader({
       window.removeEventListener('focusin', closeOutside)
     }
   }, [menuOpen])
+
+  function saveMessage() {
+    if (status === 'error')
+      return (
+        <>
+          <span className="save-failure">Changes not saved</span>
+          <button type="button" onClick={onRetry}>
+            Retry save
+          </button>
+        </>
+      )
+    if (status === 'saving') return 'Saving…'
+    return 'All changes saved'
+  }
 
   return (
     <header className="workspace-header">
@@ -100,6 +120,13 @@ export function WorkspaceHeader({
         )}
       </div>
       <div className="header-actions">
+        {status && (
+          <div className={'save-status ' + status} aria-live="polite">
+            <span className="save-indicator" />
+            <span className="save-message">{saveMessage()}</span>
+          </div>
+        )}
+        <IconButton icon="circleHelp" label="Keyboard shortcuts" onClick={controls.onHelp} />
         <IconButton
           className="account-button"
           icon="userRound"

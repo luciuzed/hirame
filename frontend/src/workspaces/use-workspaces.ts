@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { initialViewport, type Workspace, type WorkspaceDetails } from '../../../packages/shared/canvas'
+import { discardSaveQueue } from '../canvas/use-autosave'
 import {
   createWorkspace,
   deleteWorkspace,
@@ -85,6 +86,7 @@ export function useWorkspaces(accountId: string) {
   const remove = useMutation({
     mutationFn: deleteWorkspace,
     onSuccess: (_result, id) => {
+      discardSaveQueue(id)
       client.removeQueries({ queryKey: workspaceQuery(accountId, id).queryKey })
       client.setQueryData<Workspace[]>(listOptions.queryKey, (current) =>
         current?.filter((item) => item.id !== id),
