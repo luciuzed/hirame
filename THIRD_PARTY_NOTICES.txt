@@ -1,0 +1,22 @@
+Hirame includes the following assets.
+
+Inter (Fontsource Variable 5.2.8)
+https://github.com/rsms/inter
+SIL Open Font License 1.1 in frontend/public/licenses/Inter-OFL.txt
+
+DINish v4.007
+https://github.com/playbeing/dinish/releases/tag/v4.007
+SIL Open Font License 1.1 in frontend/public/licenses/DINish-OFL.txt
+
+Lucide icons (lucide-static 0.460.0)
+https://lucide.dev
+ISC license in frontend/public/licenses/Lucide-LICENSE.txt
+
+Feather artwork included in Lucide
+https://github.com/feathericons/feather
+MIT license in frontend/public/licenses/Feather-MIT.txt
+
+In a built copy, the licenses directory contains the files above and
+dependencies.md with the licenses for the code bundled by Vite.
+Server dependencies are installed separately by npm. Their license
+files are in the respective package directories under backend/node_modules.

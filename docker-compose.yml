@@ -1,0 +1,36 @@
+services:
+  hirame:
+    build: .
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL
+      - MAX_UPLOAD_MB
+      - CLIENT_ORIGIN
+      - TRUST_PROXY
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - uploads:/app/backend/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_PASSWORD:
+      MYSQL_ROOT_PASSWORD:
+      MYSQL_DATABASE: hirame
+      MYSQL_USER: hirame
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  uploads:
+  database:

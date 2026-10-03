@@ -1,0 +1,13 @@
+*
+!package*.json
+!LICENSE
+!THIRD_PARTY_NOTICES.txt
+!backend/
+!frontend/
+!packages/
+**/node_modules
+**/dist
+**/.cache
+**/*.tsbuildinfo
+**/.env*
+backend/uploads
