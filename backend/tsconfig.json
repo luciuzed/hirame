@@ -6,10 +6,16 @@
     "rewriteRelativeImportExtensions": true,
     "rootDir": "..",
     "outDir": "./dist",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "../packages/shared"]
+  "include": [
+    "src",
+    "../packages/shared",
+    "test"
+  ]
 }

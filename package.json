@@ -10,7 +10,8 @@
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "dev:api": "npm --prefix backend run dev",
     "start": "npm --prefix backend run start",
-    "dev": "npm --prefix frontend run dev"
+    "dev": "npm --prefix frontend run dev",
+    "test:db": "node --env-file-if-exists=.env --test backend/test/*.test.ts"
   },
   "dependencies": {
     "zod": "^4.3.6"

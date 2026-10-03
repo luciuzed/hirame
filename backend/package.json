@@ -7,7 +7,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node src/db/migrate.ts",
-    "lint": "oxlint src"
+    "lint": "oxlint src test"
   },
   "license": "MIT",
   "type": "module",
